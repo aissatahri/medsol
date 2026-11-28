@@ -147,6 +147,7 @@ final class TexteArabe {
 
     /** Une ligne découpée en passages, mis en forme et rangés de gauche à droite. */
     static List<Morceau> morceaux(String ligne) {
+        if (ligne.isEmpty()) return List.of();   // ligne vide (texte terminé par un saut de ligne) : Bidi la refuse
         Bidi b = new Bidi(ligne, Bidi.DIRECTION_DEFAULT_LEFT_TO_RIGHT);
         int n = b.getRunCount();
         byte[] niveaux = new byte[n];

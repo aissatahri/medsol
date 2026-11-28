@@ -36,6 +36,8 @@ public final class DevEmbeddedPostgres {
             // rôles de connexion de l'application, créés au démarrage par RolesConnexion (base locale uniquement)
             System.setProperty("medsol.db.app-password", "dev-medsol-app");
             System.setProperty("medsol.db.plateforme-password", "dev-medsol-plateforme");
+            // profil « dev » ajouté aux profils choisis : seul ce profil (ou « demo ») charge les données de démonstration
+            System.setProperty("spring.profiles.include", "dev");
             // Développement : données de démonstration par défaut (MEDSOL_DEMO=false pour s'en passer)
             if (System.getenv("MEDSOL_DEMO") == null) {
                 System.setProperty("medsol.demo", "true");

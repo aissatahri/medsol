@@ -25,9 +25,11 @@ import java.util.*;
  * Données de démonstration (MEDSOL_DEMO=true) : trois cabinets dans trois pays, chacun avec un médecin, une
  * assistante, des patients, des consultations passées (constantes, champs cliniques, ordonnances, analyses),
  * des rendez-vous et une salle d'attente du jour. Ne fait rien si les comptes existent déjà.
- * Jamais en production : noms et numéros inventés, mots de passe connus.
+ * Jamais en production : noms et numéros inventés, mots de passe connus. Chargée seulement avec le profil « dev »
+ * (PostgreSQL embarqué) ou « demo » (serveur de démonstration), et MEDSOL_DEMO=true ; le profil « prod » seul l'exclut.
  */
 @Component
+@org.springframework.context.annotation.Profile({"dev", "demo"})
 @ConditionalOnProperty(name = "medsol.demo", havingValue = "true")
 @org.springframework.core.annotation.Order(100)   // avant ComptesPlateforme, qui marque le cabinet de l'administrateur
 public class DemoData implements ApplicationRunner {

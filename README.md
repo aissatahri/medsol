@@ -35,7 +35,8 @@ Avec un PostgreSQL déjà installé, à la place de `MEDSOL_EMBEDDED_PG` : `MEDS
 mvn verify
 ```
 
-Tous les tests tournent sur un PostgreSQL embarqué jetable (rien à installer), dont l'isolation des cabinets
+Les tests sont rangés dans le paquet du module testé (`src/test/java/com/medsol/patient`, `dossier`, `caisse`,
+`security`…), avec les outils communs dans `support`. Tous tournent sur un PostgreSQL embarqué jetable (rien à installer), dont l'isolation des cabinets
 (`TenantIsolationTest`) et la présence de toutes les clés de traduction (`MessagesTest`). La même commande tourne à
 chaque envoi sur GitHub ([.github/workflows/ci.yml](.github/workflows/ci.yml)), suivie de la construction des images Docker.
 

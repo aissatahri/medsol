@@ -103,17 +103,20 @@ if [ ! -f "$ENV" ]; then
   journal "Secrets et base medsol_db"
   umask 077
   DBPASS=$(openssl rand -hex 24)
+  # données de démonstration : profil « demo » en plus de « prod » (DemoData n'est jamais chargée avec « prod » seul)
   if [ "$MODE" = production ]; then
+    PROFILS=prod
     REGLAGES="MEDSOL_DEMO=false
 MEDSOL_PLATFORM_ADMINS=$ADMIN
 MEDSOL_REQUIRE_2FA_DOCTORS=true"
   else
+    PROFILS=prod,demo
     REGLAGES="MEDSOL_DEMO=true
 MEDSOL_DEMO_RANDOM_PASSWORDS=true
 MEDSOL_PLATFORM_ADMINS=admin@demo.medsol"
   fi
   cat > "$ENV" <<EOF
-SPRING_PROFILES_ACTIVE=prod
+SPRING_PROFILES_ACTIVE=$PROFILS
 SERVER_ADDRESS=127.0.0.1
 SERVER_PORT=$PORT
 MEDSOL_DB_URL=jdbc:postgresql://127.0.0.1:5432/medsol_db

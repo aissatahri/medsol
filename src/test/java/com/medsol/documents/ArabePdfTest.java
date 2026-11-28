@@ -89,6 +89,20 @@ class ArabePdfTest {
     }
 
     @Test
+    void letterAndReportForAPatientWithAnArabicName() throws Exception {
+        // « Concernant : <nom>\n » : la ligne vide après le saut de ligne ne doit pas faire échouer la mise en forme
+        byte[] lettre = new DocumentsPdf().lettre(DocumentsPdf.Cadre.VIDE, "Oujda", LocalDate.of(2026, 11, 16), null, "العلوي محمد", null, "Texte.", "Dr Test");
+        byte[] compteRendu = new DocumentsPdf().compteRendu(DocumentsPdf.Cadre.VIDE, "COMPTE RENDU", "ECG", LocalDate.of(2026, 11, 16),
+                "العلوي محمد", null, null, "Rythme sinusal", null, "Dr Test");
+        for (byte[] pdf : List.of(lettre, compteRendu)) {
+            try (PdfDocument d = new PdfDocument(new PdfReader(new ByteArrayInputStream(pdf)))) {
+                assertThat(PdfTextExtractor.getTextFromPage(d.getPage(1))).contains("ﺪﻤﺤﻣ");
+            }
+        }
+        assertThat(TexteArabe.morceaux("")).isEmpty();
+    }
+
+    @Test
     void aPrescriptionWithoutArabicDoesNotEmbedTheArabicFont() {
         byte[] pdf = new DocumentsPdf().ordonnance(DocumentsPdf.Cadre.VIDE, "Benali", "Karim", "35 ans", LocalDate.of(2026, 11, 16), List.of(), null);
         assertThat(new String(pdf, StandardCharsets.ISO_8859_1)).doesNotContain("NotoNaskhArabic");
