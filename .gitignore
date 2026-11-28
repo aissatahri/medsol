@@ -7,6 +7,10 @@ target/
 *.log
 sauvegardes/
 
+# documents de travail et vidéo de présentation : gardés en local, hors du dépôt (trop lourds, pas du code)
+/1.docx
+/marketing/*.mp4
+
 .idea/
 *.iml
 .DS_Store
