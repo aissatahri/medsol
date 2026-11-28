@@ -100,9 +100,12 @@ public class DocumentsPdf {
             boolean avecRdv = rdv != null && m.visible("RDV");
             Table cadre = new Table(avecRdv ? UnitValue.createPercentArray(new float[]{2f, 1f}) : UnitValue.createPercentArray(new float[]{1f}))
                     .setWidth(UnitValue.createPercentValue(100)).setBackgroundColor(FOND_PATIENT).setBorder(new SolidBorder(VERT, 1));
-            Text nomPatient = new Text(upper(nom) + " " + prenom).setFontSize(m.taille("PATIENT"));
-            if (m.gras("PATIENT")) nomPatient.setBold();
-            Paragraph qui = new Paragraph().add(nomPatient);
+            Paragraph qui = new Paragraph();
+            for (Text nomPatient : TexteArabe.textes(upper(nom) + " " + prenom, doc.getPdfDocument())) {   // nom éventuellement en arabe
+                nomPatient.setFontSize(m.taille("PATIENT"));
+                if (m.gras("PATIENT")) nomPatient.setBold();
+                qui.add(nomPatient);
+            }
             if (precisions != null && !precisions.isBlank() && m.visible("PRECISIONS")) {
                 qui.add(new Text("\n" + precisions).setFontSize(m.taille("PRECISIONS")).setFontColor(ARDOISE));
             }
@@ -176,7 +179,7 @@ public class DocumentsPdf {
                 r.ajouter("DATE", pDate);
             }
             doc.add(new Paragraph("\n").setFontSize(12f));
-            r.ajouter("PATIENT", r.style(new Paragraph(nom + " " + prenom).setMarginLeft(85.04f), "PATIENT", TITRE));
+            r.ajouter("PATIENT", r.style(TexteArabe.paragraphe(nom + " " + prenom, doc.getPdfDocument()).setMarginLeft(85.04f), "PATIENT", TITRE));
             doc.add(new Paragraph("\n").setFontSize(DEMANDE));
             r.ajouter("CONSIGNE", r.style(new Paragraph("Faire s'il vous plaît :").setMarginLeft(10).setMarginBottom(6), "CONSIGNE", TITRE));
             float tExa = m.taille("EXAMEN");
@@ -215,7 +218,7 @@ public class DocumentsPdf {
             r.ajouter("DATE", r.style(new Paragraph(cadreDoc.ville() == null ? "Date : " + date.format(JOUR) : "Fait à " + cadreDoc.faitLe(date))
                     .setTextAlignment(TextAlignment.RIGHT), "DATE", TEXTE));
             doc.add(new Paragraph("").setBorderBottom(new SolidBorder(new DeviceRgb(0, 0, 0), 1)).setMarginBottom(6));
-            doc.add(r.style(new Paragraph(contenu).setTextAlignment(TextAlignment.LEFT).setMarginTop(6).setMarginBottom(6), "TEXTE", TEXTE));
+            doc.add(r.style(TexteArabe.paragraphe(contenu, doc.getPdfDocument()).setTextAlignment(TextAlignment.LEFT).setMarginTop(6).setMarginBottom(6), "TEXTE", TEXTE));
             doc.add(new Paragraph("").setMarginTop(8));
             float tSig = m.taille("SIGNATURE");
             r.ajouter("SIGNATURE", new Div().setKeepTogether(true)
@@ -248,7 +251,7 @@ public class DocumentsPdf {
                         .add(new Text(f.datePremiere())).setFontSize(t).setMarginBottom(6));
             }
             Table info = new Table(UnitValue.createPercentArray(new float[]{1, 1})).useAllAvailableWidth();
-            for (FicheSoins.Champ c : f.identite()) info.addCell(etiquette(c.label(), c.valeur(), bleu, t));
+            for (FicheSoins.Champ c : f.identite()) info.addCell(etiquette(c.label(), c.valeur(), bleu, t, doc.getPdfDocument()));
             if (f.identite().size() % 2 == 1) info.addCell(new Cell().setBorder(Border.NO_BORDER));
             doc.add(info.setMarginBottom(8));
             doc.add(rubrique("Motif de consultation :", f.motif(), bleu, t));
@@ -261,7 +264,7 @@ public class DocumentsPdf {
                     if (s.estGrille()) {
                         bloc.add(new Paragraph(s.label()).setBold().setFontSize(t).setFontColor(rouge).setMarginBottom(2));
                         Table g = new Table(UnitValue.createPercentArray(new float[]{1, 1, 1, 1})).useAllAvailableWidth();
-                        for (FicheSoins.Champ c : s.grille()) g.addCell(etiquette(c.label(), c.valeur(), rouge, t));
+                        for (FicheSoins.Champ c : s.grille()) g.addCell(etiquette(c.label(), c.valeur(), rouge, t, doc.getPdfDocument()));
                         for (int reste = (4 - s.grille().size() % 4) % 4; reste > 0; reste--) g.addCell(new Cell().setBorder(Border.NO_BORDER));
                         bloc.add(g.setMarginBottom(6));
                     } else {
@@ -287,7 +290,8 @@ public class DocumentsPdf {
                 r.ajouter("DESTINATAIRE", new Paragraph().add(new Text("À l'attention de : ").setBold()).add(destinataire)
                         .setFontSize(m.taille("DESTINATAIRE")).setMarginBottom(8f));
             }
-            Paragraph info = new Paragraph().setFontSize(m.taille("PATIENT")).setMarginBottom(15f).add(new Text("Concernant : ").setBold()).add(patient + "\n");
+            Paragraph info = TexteArabe.ajouter(new Paragraph().setFontSize(m.taille("PATIENT")).setMarginBottom(15f).add(new Text("Concernant : ").setBold()),
+                    patient + "\n", doc.getPdfDocument());
             if (naissance != null) info.add(new Text("Né(e) le : ").setBold()).add(naissance.format(JOUR));
             r.ajouter("PATIENT", info);
             for (String para : contenu.replace("\r", "").split("\n\n")) {
@@ -316,8 +320,8 @@ public class DocumentsPdf {
             float tp = m.taille("PATIENT");
             r.ajouter("PATIENT", new Div()
                     .add(new Paragraph("Informations du Patient").setBold().setFontSize(tp + 1).setMarginBottom(5))
-                    .add(new Paragraph("Nom : " + patient + "\nDate de naissance : " + (naissance != null ? naissance.format(JOUR) : "Non renseigné")
-                            + (age != null ? "\nÂge : " + age + " ans" : "")).setFontSize(tp).setMarginBottom(20)));
+                    .add(TexteArabe.paragraphe("Nom : " + patient + "\nDate de naissance : " + (naissance != null ? naissance.format(JOUR) : "Non renseigné")
+                            + (age != null ? "\nÂge : " + age + " ans" : ""), doc.getPdfDocument()).setFontSize(tp).setMarginBottom(20)));
             doc.add(new Paragraph("").setBorderBottom(new SolidBorder(new DeviceRgb(200, 200, 200), 0.5f)).setMarginBottom(15));
             float t = m.taille("TEXTE");
             doc.add(new Paragraph("Compte Rendu de l'Examen").setBold().setFontSize(t + 1).setMarginBottom(10));
@@ -437,8 +441,8 @@ public class DocumentsPdf {
         }
     }
 
-    private static Cell etiquette(String label, String valeur, DeviceRgb couleur, float taille) {
-        return new Cell().add(new Paragraph().add(new Text(label).setBold().setFontColor(couleur)).add(new Text(" " + texte(valeur)))
+    private static Cell etiquette(String label, String valeur, DeviceRgb couleur, float taille, PdfDocument pdf) {
+        return new Cell().add(TexteArabe.ajouter(new Paragraph().add(new Text(label).setBold().setFontColor(couleur)), " " + texte(valeur), pdf)
                 .setFontSize(taille)).setBorder(Border.NO_BORDER);
     }
 

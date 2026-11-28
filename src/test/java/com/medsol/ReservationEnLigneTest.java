@@ -119,6 +119,44 @@ class ReservationEnLigneTest extends WebTestSupport {
     }
 
     @Test
+    void patientPagesInArabicWhileThePracticeStaysInFrench() throws Exception {
+        configurer();
+        // ?langue=ar : page de droite à gauche, textes arabes, cookie des pages patients
+        MvcResult r = mvc.perform(get("/r/" + lien).param("langue", "ar")).andExpect(status().isOk())
+                .andExpect(content().string(containsString("dir=\"rtl\""))).andExpect(content().string(containsString("lang=\"ar\"")))
+                .andExpect(content().string(containsString("اختر موعدًا"))).andReturn();
+        jakarta.servlet.http.Cookie langue = r.getResponse().getCookie("medsol-lang-patient");
+        assertThat(langue).isNotNull();
+        assertThat(langue.getValue()).isEqualTo("ar");
+        assertThat(r.getResponse().getCookie("medsol-lang")).as("langue du cabinet inchangée").isNull();
+        String page = mvc.perform(get("/r/" + lien).cookie(langue)).andExpect(content().string(containsString("dir=\"rtl\"")))
+                .andReturn().getResponse().getContentAsString();
+        Matcher m = Pattern.compile("/r/" + lien + "/creneau\\?debut=([0-9T:\\-]+)").matcher(page);
+        assertThat(m.find()).isTrue();
+
+        // demande en arabe : e-mail en arabe, langue gardée sur la demande
+        mvc.perform(post("/r/" + lien).cookie(langue).with(csrf()).param("debut", m.group(1)).param("nom", "العلوي").param("prenom", "محمد")
+                        .param("telephone", "06 12 34 56 78").param("email", "patient@exemple.com").param("consentement", "true"))
+                .andExpect(content().string(containsString("تم إرسال الطلب")));
+        assertThat(messagerie.dernier().sujet()).contains("طلب موعدك");
+        String id = text(doctor, "SELECT id::text FROM reservation WHERE nom = 'العلوي' AND langue = 'ar'");
+
+        // le cabinet, même avec ce cookie, reste en français ; l'acceptation prévient le patient en arabe
+        mvc.perform(get("/planning/demandes").with(user(doctor)).cookie(langue)).andExpect(status().isOk())
+                .andExpect(content().string(containsString("Demandes en ligne"))).andExpect(content().string(not(containsString("dir=\"rtl\""))))
+                .andExpect(content().string(containsString("العلوي")));
+        mvc.perform(post("/planning/demandes/" + id + "/accepter").with(user(doctor)).with(csrf()));
+        assertThat(messagerie.dernier().sujet()).contains("تأكيد الموعد");
+        assertThat(messagerie.dernier().texte()).doesNotContain("Bonjour");
+
+        // l'arabe n'est pas une langue de l'interface du cabinet
+        MvcResult choix = mvc.perform(get("/lang").param("code", "ar").with(user(doctor))).andReturn();
+        assertThat(choix.getResponse().getCookie("medsol-lang")).isNull();
+        mvc.perform(get("/planning/demandes").with(user(doctor)).cookie(new jakarta.servlet.http.Cookie("medsol-lang", "ar")))
+                .andExpect(content().string(containsString("Demandes en ligne")));
+    }
+
+    @Test
     void unknownOrInactivePracticeShowsNothing() throws Exception {
         mvc.perform(get("/r/cabinet-inconnu")).andExpect(status().isNotFound())
                 .andExpect(content().string(containsString("ne propose pas la prise de rendez-vous en ligne")));

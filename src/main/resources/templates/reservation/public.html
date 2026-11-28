@@ -1,5 +1,5 @@
 <!doctype html>
-<html xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.language}">
+<html xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.language}" th:dir="${#locale.language == 'ar'} ? 'rtl' : 'ltr'">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -107,7 +107,14 @@
   </section>
 
   <footer class="reservation-pied">
-    <p th:replace="~{fragments/public :: langues}"></p>
+    <!-- langues des patients : l'arabe en plus (le cabinet reste en français) ; « ?langue= » garde la page courante -->
+    <p class="connexion-langues">
+      <a href="?langue=fr" lang="fr" th:text="#{lang.fr}">Français</a> · <a href="?langue=ar" lang="ar" dir="rtl" th:text="#{lang.ar}">العربية</a> ·
+      <a href="?langue=en" lang="en" th:text="#{lang.en}">English</a> · <a href="?langue=es" lang="es" th:text="#{lang.es}">Español</a>
+      <br><small class="liens-juridiques"><a th:href="@{/conditions}" th:text="#{legal.terms}">Conditions</a> ·
+        <a th:href="@{/confidentialite}" th:text="#{legal.privacy}">Confidentialité</a> ·
+        <a th:href="@{/mentions-legales}" th:text="#{legal.notice}">Mentions légales</a></small>
+    </p>
     <p class="note" th:text="#{res.poweredBy}">Prise de rendez-vous par MedSol</p>
   </footer>
 </main>

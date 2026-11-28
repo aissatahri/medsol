@@ -8,9 +8,6 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.AnonymousAuthenticationFilter;
 import org.springframework.web.servlet.LocaleResolver;
-import org.springframework.web.servlet.i18n.CookieLocaleResolver;
-
-import java.util.Locale;
 
 @Configuration
 public class SecurityConfig {
@@ -26,12 +23,9 @@ public class SecurityConfig {
         return r;
     }
 
+    /** Français par défaut ; arabe seulement sur les pages patients (ChoixLangue). */
     @Bean
-    public LocaleResolver localeResolver() {
-        CookieLocaleResolver r = new CookieLocaleResolver("medsol-lang");
-        r.setDefaultLocale(Locale.FRENCH);
-        return r;
-    }
+    public LocaleResolver localeResolver() { return new com.medsol.web.ChoixLangue(); }
 
     @Bean
     public SecurityFilterChain chain(HttpSecurity http, com.medsol.abonnement.AbonnementService abonnements,
@@ -63,7 +57,7 @@ public class SecurityConfig {
                 // langue du compte ; double authentification : code demandé avant toute autre page
                 .successHandler((req, res, a) -> {
                     MedsolUser u = (MedsolUser) a.getPrincipal();
-                    if (u.langue() != null) localeResolver().setLocale(req, res, Locale.forLanguageTag(u.langue()));
+                    if (u.langue() != null) localeResolver().setLocale(req, res, java.util.Locale.forLanguageTag(u.langue()));
                     // administrateur de MedSol : espace Plateforme, cabinet interne (hors clients et abonnement)
                     if (u.plateforme()) comptesPlateforme.marquer(u.email());
                     String cible = u.plateforme() ? "/plateforme" : "/";

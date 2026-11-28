@@ -137,7 +137,7 @@ public class DemandesController {
     /** E-mail au patient, dans la langue de sa demande. */
     private void prevenir(Demande d, String cle) {
         if (d.email() == null) return;
-        Locale l = Locale.forLanguageTag(d.langue());
+        Locale l = com.medsol.web.Langues.locale_patient(d.langue());
         String quand = d.debut().format(DateTimeFormatter.ofPattern("EEEE d MMMM yyyy HH:mm", l));
         String cabinet = cabinets.current().nom();
         mail.envoyer(d.email(), messages.getMessage(cle + ".subject", new Object[]{cabinet}, l),
@@ -148,7 +148,7 @@ public class DemandesController {
     private String whatsapp(Demande d, String cle) {
         String numero = com.medsol.appointment.RappelsController.international(d.telephone(), cabinets.current().pays());
         if (numero == null) return null;
-        Locale l = Locale.forLanguageTag(d.langue());
+        Locale l = com.medsol.web.Langues.locale_patient(d.langue());
         String quand = d.debut().format(DateTimeFormatter.ofPattern("EEEE d MMMM HH:mm", l));
         String texte = messages.getMessage(cle, new Object[]{d.prenom(), cabinets.current().nom(), quand}, l);
         return "https://wa.me/" + numero + "?text=" + URLEncoder.encode(texte, StandardCharsets.UTF_8).replace("+", "%20");
