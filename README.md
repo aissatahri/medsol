@@ -7,6 +7,7 @@ Plusieurs cabinets partagent une même base ; les données de chaque cabinet son
 - **Technique** : Java 21, Spring Boot 4, PostgreSQL 16 (Row-Level Security), Flyway, Thymeleaf + htmx, iText (PDF).
 - **Langues** : interface du cabinet en français (anglais, espagnol) ; pages des patients aussi en arabe.
 - **Architecture et choix** : [PLAN.md](PLAN.md). **Mise en production** : [DEPLOIEMENT.md](DEPLOIEMENT.md).
+  **Protection des données (plan)** : [CONFORMITE.md](CONFORMITE.md).
 
 ## Lancer en local
 
