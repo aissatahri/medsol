@@ -130,8 +130,7 @@ CREATE ROLE medsol LOGIN PASSWORD '$DBPASS';
 CREATE DATABASE medsol_db OWNER medsol;
 DO \$\$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'medsol_app') THEN CREATE ROLE medsol_app NOLOGIN; END IF; END \$\$;
 GRANT medsol_app TO medsol;
--- propriétaire du schéma : les migrations écrivent les catalogues communes (sans cabinet) ; l'application, elle,
--- bascule sur medsol_app (SET ROLE), toujours soumis à l'isolation des cabinets
+-- propriétaire du schéma : migrations seulement ; l'application se connecte avec medsol_app et medsol_plateforme (2b)
 ALTER ROLE medsol BYPASSRLS;
 \c medsol_db
 CREATE EXTENSION IF NOT EXISTS pgcrypto;
@@ -140,6 +139,30 @@ CREATE EXTENSION IF NOT EXISTS btree_gist;
 EOF
   umask 022
 fi
+
+# 2b. Rôles de connexion de l'application (à chaque installation, y compris sur un serveur déjà en service) :
+#     LOGIN, sans BYPASSRLS, sans accès au propriétaire « medsol », qui ne sert plus qu'aux migrations.
+#     Mots de passe créés une seule fois dans $ENV, jamais affichés.
+for VAR in MEDSOL_DB_APP_PASSWORD MEDSOL_DB_PLATEFORME_PASSWORD; do
+  grep -q "^$VAR=" "$ENV" || echo "$VAR=$(openssl rand -hex 24)" >> "$ENV"
+done
+grep -q '^MEDSOL_DB_APP_USER=' "$ENV" || echo 'MEDSOL_DB_APP_USER=medsol_app' >> "$ENV"
+grep -q '^MEDSOL_DB_PLATEFORME_USER=' "$ENV" || echo 'MEDSOL_DB_PLATEFORME_USER=medsol_plateforme' >> "$ENV"
+APP_PW=$(grep '^MEDSOL_DB_APP_PASSWORD=' "$ENV" | cut -d= -f2-)
+PF_PW=$(grep '^MEDSOL_DB_PLATEFORME_PASSWORD=' "$ENV" | cut -d= -f2-)
+journal "Rôles de connexion de la base (medsol_app, medsol_plateforme)"
+sudo -u postgres psql -v ON_ERROR_STOP=1 -q <<EOF
+DO \$\$ BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'medsol_app') THEN CREATE ROLE medsol_app NOLOGIN; END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'medsol_plateforme') THEN CREATE ROLE medsol_plateforme NOLOGIN; END IF;
+END \$\$;
+ALTER ROLE medsol_app        LOGIN NOSUPERUSER NOBYPASSRLS NOCREATEROLE NOCREATEDB NOREPLICATION PASSWORD '$APP_PW';
+ALTER ROLE medsol_plateforme LOGIN NOSUPERUSER NOBYPASSRLS NOCREATEROLE NOCREATEDB NOREPLICATION PASSWORD '$PF_PW';
+-- propriétaire : migrations et fonctions de connexion (SECURITY DEFINER), au-dessus de FORCE ROW LEVEL SECURITY
+ALTER ROLE medsol BYPASSRLS;
+GRANT medsol_app TO medsol;
+EOF
+unset APP_PW PF_PW
 
 # Serveur de test : bandeau « données fictives » sur toutes les pages
 if [ "$MODE" = test ] && ! grep -q '^MEDSOL_ENVIRONNEMENT=' "$ENV"; then

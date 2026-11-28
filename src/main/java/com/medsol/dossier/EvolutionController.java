@@ -42,6 +42,10 @@ public class EvolutionController {
 
     @GetMapping("/patients/{id}/dossier/evolution")
     public String evolution(@PathVariable UUID id, Model model) {
+        // patient d'un autre cabinet (invisible par la RLS) ou inexistant : 404, comme le dossier
+        if (jdbc.queryForObject("SELECT count(*) FROM patient WHERE id = ?", Long.class, id) == 0) {
+            throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.NOT_FOUND);
+        }
         // date → « TYPE » ou « TYPE.CLÉ » → valeur
         TreeMap<LocalDate, Map<String, String>> mesures = new TreeMap<>();
         jdbc.query("""

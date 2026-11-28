@@ -10,8 +10,8 @@ import java.sql.Statement;
 import java.util.UUID;
 
 /**
- * À chaque emprunt de connexion : bascule sur le rôle medsol_app (soumis à la Row-Level Security,
- * même si l'utilisateur de connexion est propriétaire) et fixe app.cabinet_id.
+ * À chaque emprunt de connexion : SET ROLE medsol_app (le rôle de connexion, ou un rôle qui en est membre ; jamais le
+ * propriétaire, voir RolesConnexion) et fixe app.cabinet_id.
  * Sans cabinet courant, aucune ligne métier n'est visible.
  */
 public class TenantDataSource extends DelegatingDataSource {

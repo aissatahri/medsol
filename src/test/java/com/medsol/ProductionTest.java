@@ -38,7 +38,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 /** Prêt pour la production : codes de secours et chiffrement de la double authentification, limitation par IP, export. */
 class ProductionTest extends WebTestSupport {
 
-    @Autowired @Qualifier("plateforme") JdbcTemplate plateforme;
+    @Autowired @Qualifier("proprietaire") JdbcTemplate plateforme;
     @Autowired DoubleAuthentification deuxFacteurs;
     @Autowired ConsultationRepository consultations;
     @Autowired Messagerie messagerie;

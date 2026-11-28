@@ -28,7 +28,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 /** SaaS : essai, lecture seule à l'échéance, espace administrateur, paiements manuels et Stripe. */
 class AbonnementTest extends WebTestSupport {
 
-    @Autowired @Qualifier("plateforme") JdbcTemplate plateforme;
+    @Autowired @Qualifier("proprietaire") JdbcTemplate plateforme;
     @Autowired AbonnementService abonnements;
 
     private MedsolUser admin() {

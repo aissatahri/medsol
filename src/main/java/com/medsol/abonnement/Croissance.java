@@ -12,7 +12,7 @@ import java.util.UUID;
 
 /**
  * Parrainage entre confrères et offre « fondateur ». Lit plusieurs cabinets (parrain, filleuls, places restantes) :
- * connexions du propriétaire, en ne retournant que le strict nécessaire (nom du cabinet, dates).
+ * connexions du rôle medsol_plateforme, en ne retournant que le strict nécessaire (nom du cabinet, dates).
  */
 @Service
 public class Croissance {

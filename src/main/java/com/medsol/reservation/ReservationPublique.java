@@ -14,7 +14,7 @@ import java.util.*;
 
 /**
  * Côté patient de la prise de rendez-vous en ligne : cabinet public, créneaux libres, demande, annulation.
- * Pages sans compte : connexions du propriétaire, chaque requête filtrée explicitement sur le cabinet.
+ * Pages sans compte : rôle medsol_plateforme, chaque requête filtrée explicitement sur le cabinet.
  * Un créneau est libre s'il est dans les horaires du cabinet, assez loin dans le futur (délai), dans l'horizon
  * ouvert, et ne chevauche ni un rendez-vous actif ni une demande en attente.
  */

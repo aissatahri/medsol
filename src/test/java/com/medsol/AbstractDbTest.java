@@ -29,7 +29,8 @@ abstract class AbstractDbTest {
         r.add("medsol.db.url", () -> "jdbc:postgresql://localhost:" + PG.getPort() + "/medsol_db");
         r.add("medsol.db.user", () -> "postgres");
         r.add("medsol.db.password", () -> "postgres");
-        r.add("medsol.encryption-key", () -> "MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=");
+        r.add("medsol.db.app-password", () -> "test-medsol-app");
+        r.add("medsol.db.plateforme-password", () -> "test-medsol-plateforme");        r.add("medsol.encryption-key", () -> "MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=");
         r.add("medsol.taches", () -> "false");   // tâches planifiées appelées directement par les tests
     }
 }

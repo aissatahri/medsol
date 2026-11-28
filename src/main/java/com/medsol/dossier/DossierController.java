@@ -222,6 +222,7 @@ public class DossierController {
     /** Bandeau rouge des allergies, visible depuis tous les onglets du dossier et la consultation. */
     @GetMapping("/patients/{id}/allergies/bandeau")
     public String bandeau(@PathVariable UUID id, Model model) {
+        patients.find(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
         model.addAttribute("allergies", allergies.liste(id));
         return "dossier/allergies :: bandeau";
     }

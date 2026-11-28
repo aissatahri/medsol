@@ -22,7 +22,7 @@ import java.util.UUID;
 
 /**
  * Double authentification d'un compte : clé TOTP chiffrée en base, code à 6 chiffres accepté une seule fois
- * (anti-rejeu), 10 codes de secours à usage unique (téléphone perdu ou changé). Connexions du propriétaire : appelée
+ * (anti-rejeu), 10 codes de secours à usage unique (téléphone perdu ou changé). Rôle medsol_plateforme : appelée
  * pour le compte connecté, ou après une vérification d'appartenance au cabinet (Paramètres › Utilisateurs) ou par
  * l'administrateur de la plateforme.
  */

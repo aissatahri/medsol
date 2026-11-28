@@ -25,7 +25,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @TestPropertySource(properties = {"medsol.environnement=test", "medsol.url-production=https://med.exemple.ma"})
 class CroissanceTest extends WebTestSupport {
 
-    @Autowired @Qualifier("plateforme") JdbcTemplate plateforme;
+    @Autowired @Qualifier("proprietaire") JdbcTemplate plateforme;
     @Autowired Messagerie messagerie;
     @Autowired EmailsEssai emailsEssai;
 

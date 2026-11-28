@@ -58,6 +58,7 @@ public class FichiersController {
 
     @GetMapping
     public String liste(@PathVariable UUID id, Model model) {
+        patients.find(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
         return carte(id, null, null, model);
     }
 

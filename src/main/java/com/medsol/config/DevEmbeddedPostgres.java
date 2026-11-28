@@ -33,6 +33,9 @@ public final class DevEmbeddedPostgres {
             System.setProperty("medsol.db.url", "jdbc:postgresql://localhost:" + pg.getPort() + "/medsol_db");
             System.setProperty("medsol.db.user", "postgres");
             System.setProperty("medsol.db.password", "postgres");
+            // rôles de connexion de l'application, créés au démarrage par RolesConnexion (base locale uniquement)
+            System.setProperty("medsol.db.app-password", "dev-medsol-app");
+            System.setProperty("medsol.db.plateforme-password", "dev-medsol-plateforme");
             // Développement : données de démonstration par défaut (MEDSOL_DEMO=false pour s'en passer)
             if (System.getenv("MEDSOL_DEMO") == null) {
                 System.setProperty("medsol.demo", "true");

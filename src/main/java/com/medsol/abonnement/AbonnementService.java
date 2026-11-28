@@ -19,7 +19,7 @@ import java.util.UUID;
 
 /**
  * Abonnement des cabinets. Lecture par le cabinet (connexion soumise à la RLS) ; prolongation, suspension et
- * paiements par la plateforme (administrateur MedSol, Stripe), sur les connexions du propriétaire du schéma.
+ * paiements par la plateforme (administrateur MedSol, Stripe), sur les connexions du rôle medsol_plateforme.
  * Au-delà de la date de fin, le cabinet passe en lecture seule (ses données restent consultables).
  */
 @Service

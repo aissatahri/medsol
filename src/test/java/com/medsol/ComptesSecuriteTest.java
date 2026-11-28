@@ -31,7 +31,7 @@ class ComptesSecuriteTest extends WebTestSupport {
 
     @Autowired Messagerie messagerie;
     @Autowired PasswordEncoder encoder;
-    @Autowired @Qualifier("plateforme") JdbcTemplate plateforme;
+    @Autowired @Qualifier("proprietaire") JdbcTemplate plateforme;
 
     private MockHttpSession login(String email, String password, String attendu) throws Exception {
         MockHttpSession session = new MockHttpSession();

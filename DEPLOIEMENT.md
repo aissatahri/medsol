@@ -22,15 +22,35 @@ sudo systemctl start medsol-sauvegarde              # sauvegarde immédiate (+ t
 sudo journalctl -u medsol-sauvegarde -n 20          # résultat des sauvegardes
 ```
 
-Le compte propriétaire `medsol` a l'attribut `BYPASSRLS` : les migrations écrivent les catalogues communs à tous les
-cabinets. L'application, elle, travaille toujours sous `medsol_app`, soumis à l'isolation des cabinets.
+`installer.sh` crée aussi, à chaque passage, les deux rôles de connexion de l'application (`medsol_app`,
+`medsol_plateforme`) et leurs mots de passe dans `/etc/medsol.env` (voir « Rôles de la base » ci-dessous).
+
+## Rôles de la base (isolation des cabinets)
+
+| Rôle | Sert à | Contournement de la RLS |
+|---|---|---|
+| `medsol` (propriétaire) | migrations Flyway et fonctions de connexion (`SECURITY DEFINER`) uniquement | oui (`BYPASSRLS`) |
+| `medsol_app` | toutes les pages des cabinets : chaque requête ne voit que le cabinet courant | non |
+| `medsol_plateforme` | espace Plateforme, tâches planifiées, réservation en ligne, jetons et double authentification : seulement les tables et colonnes ouvertes par la migration V25 (ni nom ni dossier médical des patients) | non |
+
+- Toutes les tables qui ont un `cabinet_id` sont en `ENABLE` + `FORCE ROW LEVEL SECURITY`.
+- Les deux rôles de connexion ne sont ni super-utilisateurs ni `BYPASSRLS`, et ne peuvent pas faire `SET ROLE medsol`
+  (`RESET ROLE` les ramène à eux-mêmes). L'application **refuse de démarrer** si l'un d'eux le peut, ou si un mot de passe
+  manque (`MEDSOL_DB_APP_PASSWORD`, `MEDSOL_DB_PLATEFORME_PASSWORD`).
+- Variables : `MEDSOL_DB_USER` / `MEDSOL_DB_PASSWORD` (propriétaire, Flyway), `MEDSOL_DB_APP_USER` /
+  `MEDSOL_DB_APP_PASSWORD`, `MEDSOL_DB_PLATEFORME_USER` / `MEDSOL_DB_PLATEFORME_PASSWORD`.
+- Qui crée les rôles : `installer.sh` (en tant que `postgres`) sans Docker ; avec Docker, l'application au démarrage,
+  car Flyway s'y connecte en super-utilisateur (`RolesConnexion`). Changer un mot de passe : modifier la variable, puis
+  relancer `installer.sh` (sans Docker) ou `docker compose up -d` (Docker).
 
 ## 1. Première installation (Docker)
 
 ```sh
 git clone <dépôt> medsol && cd medsol
 cp .env.example .env
-openssl rand -base64 32   # à lancer une fois par secret : MEDSOL_DB_PASSWORD, MEDSOL_ENCRYPTION_KEY, MEDSOL_BACKUP_PASSPHRASE
+openssl rand -hex 32      # à lancer une fois par secret : MEDSOL_DB_PASSWORD, MEDSOL_DB_APP_PASSWORD,
+                          # MEDSOL_DB_PLATEFORME_PASSWORD, MEDSOL_ENCRYPTION_KEY (base64 : openssl rand -base64 32),
+                          # MEDSOL_BACKUP_PASSPHRASE
 nano .env                 # domaine, secrets, serveur d'e-mails, administrateurs de la plateforme
 docker compose up -d --build
 docker compose logs -f app   # « Started MedsolApplication » : c'est prêt
@@ -81,7 +101,10 @@ docker compose up -d --build                              # le schéma de la bas
 - L'application et la base ne sont pas joignables depuis Internet : seul le proxy l'est (ports 80 et 443).
 - Limitation des tentatives par adresse IP (connexion, code, mot de passe oublié, liens reçus, inscription).
   Elle se fie à l'en-tête `X-Forwarded-For` posé par Caddy : ne jamais publier le port 8080 de l'application.
-- Données de chaque cabinet isolées dans la base (RLS) ; clé de double authentification chiffrée (AES-256-GCM).
+- Données de chaque cabinet isolées dans la base (RLS forcée, rôles de connexion sans contournement : voir « Rôles de
+  la base ») ; clé de double authentification chiffrée (AES-256-GCM).
+- Mise à jour d'une base existante (Docker) : ajouter `MEDSOL_DB_APP_PASSWORD` et `MEDSOL_DB_PLATEFORME_PASSWORD` au
+  `.env` avant `docker compose up -d --build`, sinon l'application ne démarre pas.
 
 ## 5. Limites connues
 

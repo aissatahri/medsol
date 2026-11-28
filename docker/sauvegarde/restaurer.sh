@@ -21,8 +21,9 @@ echo "Restauration de $(basename "$f") dans $PGDATABASE"
 psql -d postgres -v ON_ERROR_STOP=1 -c "SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname = '$PGDATABASE' AND pid <> pg_backend_pid()" >/dev/null
 dropdb --if-exists "$PGDATABASE"
 createdb "$PGDATABASE"
-# rôle des cabinets (propre au serveur, absent des sauvegardes) : à recréer sur un serveur neuf
-psql -d "$PGDATABASE" -v ON_ERROR_STOP=1 -c "DO \$\$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'medsol_app') THEN CREATE ROLE medsol_app NOLOGIN; END IF; END \$\$; GRANT medsol_app TO CURRENT_USER;" >/dev/null
+# rôles de connexion (propres au serveur, absents des sauvegardes) : créés sans connexion sur un serveur neuf ;
+# installer.sh ou l'application (Docker) leur donnent ensuite LOGIN et mot de passe
+psql -d "$PGDATABASE" -v ON_ERROR_STOP=1 -c "DO \$\$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'medsol_app') THEN CREATE ROLE medsol_app NOLOGIN; END IF; IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'medsol_plateforme') THEN CREATE ROLE medsol_plateforme NOLOGIN; END IF; END \$\$; GRANT medsol_app TO CURRENT_USER;" >/dev/null
 openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:MEDSOL_BACKUP_PASSPHRASE -in "$f" \
   | pg_restore --exit-on-error -d "$PGDATABASE"
 echo "Restauration terminée. Relancer l'application : docker compose start app"

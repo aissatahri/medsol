@@ -134,7 +134,7 @@ public class UserAdminController {
     /** Téléphone perdu : le médecin retire la double authentification d'une assistante (ses sessions sont fermées). */
     @PostMapping("/{id}/2fa")
     public String retirer2fa(@PathVariable UUID id, RedirectAttributes ra) {
-        // appartenance au cabinet vérifiée par la RLS avant d'agir avec les connexions du propriétaire
+        // appartenance au cabinet vérifiée par la RLS avant d'agir avec le rôle medsol_plateforme
         if (Boolean.TRUE.equals(jdbc.query("SELECT true FROM utilisateur WHERE id = ? AND role <> 'MEDECIN' AND totp_actif",
                 (rs, i) -> true, id).stream().findFirst().orElse(false))) {
             deuxFacteurs.retirer(id, true);

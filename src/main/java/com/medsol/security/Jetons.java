@@ -19,7 +19,7 @@ import java.util.UUID;
 /**
  * Jetons à usage unique (mot de passe oublié : 30 min, invitation : 72 h). Seule l'empreinte SHA-256 est en base ;
  * consommer un jeton fixe le mot de passe, débloque le compte et ferme ses sessions. Pages publiques (sans cabinet) :
- * connexions du propriétaire du schéma.
+ * connexions du rôle medsol_plateforme.
  */
 @Service
 public class Jetons {

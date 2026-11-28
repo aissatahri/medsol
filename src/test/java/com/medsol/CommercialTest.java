@@ -27,7 +27,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 /** Exploitation commerciale : conditions générales, éditeur et factures d'abonnement, rappels automatiques. */
 class CommercialTest extends WebTestSupport {
 
-    @Autowired @Qualifier("plateforme") JdbcTemplate plateforme;
+    @Autowired @Qualifier("proprietaire") JdbcTemplate plateforme;
     @Autowired Messagerie messagerie;
     @Autowired RappelsAbonnement rappelsAbonnement;
     @Autowired RappelsAutomatiques rappelsRdv;

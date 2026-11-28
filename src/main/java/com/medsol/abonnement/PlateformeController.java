@@ -17,7 +17,7 @@ import java.util.UUID;
 
 /**
  * Espace administrateur de MedSol (ROLE_PLATEFORME) : cabinets et abonnements, paiements manuels (virement, mobile
- * money, espèces), essais, suspensions, tarifs des formules. Lit tous les cabinets : connexions du propriétaire.
+ * money, espèces), essais, suspensions, tarifs des formules. Lit tous les cabinets : rôle medsol_plateforme.
  * Aucune donnée médicale n'y est lue (seulement des comptes).
  */
 @Controller

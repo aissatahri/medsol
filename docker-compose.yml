@@ -28,8 +28,14 @@ services:
         condition: service_healthy
     environment:
       MEDSOL_DB_URL: jdbc:postgresql://db:5432/medsol_db
+      # propriétaire du schéma : seulement pour les migrations (Flyway)
       MEDSOL_DB_USER: medsol
       MEDSOL_DB_PASSWORD: ${MEDSOL_DB_PASSWORD}
+      # rôles de connexion de l'application, sans BYPASSRLS (créés au démarrage avec ces mots de passe)
+      MEDSOL_DB_APP_USER: medsol_app
+      MEDSOL_DB_APP_PASSWORD: ${MEDSOL_DB_APP_PASSWORD:?MEDSOL_DB_APP_PASSWORD manquant dans .env}
+      MEDSOL_DB_PLATEFORME_USER: medsol_plateforme
+      MEDSOL_DB_PLATEFORME_PASSWORD: ${MEDSOL_DB_PLATEFORME_PASSWORD:?MEDSOL_DB_PLATEFORME_PASSWORD manquant dans .env}
       MEDSOL_ENCRYPTION_KEY: ${MEDSOL_ENCRYPTION_KEY:?MEDSOL_ENCRYPTION_KEY manquante dans .env}
       MEDSOL_BASE_URL: https://${MEDSOL_DOMAINE:?MEDSOL_DOMAINE manquant dans .env}
       MEDSOL_PLATFORM_ADMINS: ${MEDSOL_PLATFORM_ADMINS:-}
