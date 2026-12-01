@@ -25,6 +25,7 @@
     <nav class="ac-liens" th:attr="aria-label=#{home.nav}">
       <a href="#fonctions" th:text="#{home.nav.features}">Fonctionnalités</a>
       <a href="#securite" th:text="#{home.nav.security}">Sécurité</a>
+      <a href="#avis" th:if="${avis != null}" th:text="#{home.nav.reviews}">Avis</a>
       <a href="#tarif" th:text="#{home.nav.price}">Tarif</a>
       <a href="#faq" th:text="#{home.nav.faq}">Questions</a>
     </nav>
@@ -132,6 +133,30 @@
           <p th:text="#{'home.sec.' + ${i} + '.text'}">Détail</p>
         </article>
       </div>
+    </div>
+  </section>
+
+  <!-- Avis de médecins clients : laissés depuis leur compte, publication acceptée par eux et validée par la plateforme
+       (affichée à partir de 3 avis publiés) -->
+  <section class="ac-section ac-avis" id="avis" th:if="${avis != null}">
+    <div class="ac-conteneur">
+      <h2 class="ac-titre" th:text="#{home.reviews.title}">Ce qu'en disent les médecins</h2>
+      <p class="ac-sous-titre ac-avis-moyenne">
+        <span class="etoiles" role="img" th:attr="aria-label=#{home.reviews.stars(${#numbers.formatDecimal(avis.moyenne, 1, 1, 'DEFAULT')})}">
+          <span th:each="n : ${ {1, 2, 3, 4, 5} }" class="etoile" th:classappend="${n <= avis.moyenne + 0.25} ? 'pleine'" aria-hidden="true">★</span></span>
+        <strong th:text="${#numbers.formatDecimal(avis.moyenne, 1, 1, 'DEFAULT')} + ' / 5'">4,8 / 5</strong>
+        <span th:text="#{home.reviews.count(${avis.nombre})}">12 avis de médecins utilisateurs</span>
+      </p>
+      <div class="ac-cartes">
+        <figure class="ac-carte ac-avis-carte" th:each="a : ${avis.derniers}">
+          <span class="etoiles" role="img" th:attr="aria-label=#{home.reviews.stars(${a.note})}">
+            <span th:each="n : ${ {1, 2, 3, 4, 5} }" class="etoile" th:classappend="${n <= a.note} ? 'pleine'" aria-hidden="true">★</span></span>
+          <blockquote th:text="${a.commentaire}">Commentaire du médecin</blockquote>
+          <figcaption><strong th:text="${a.nom}">Dr Prénom N.</strong>
+            <small th:text="${a.specialite} + (${a.ville != null} ? ' · ' + ${a.ville} : '')">Spécialité · Ville</small></figcaption>
+        </figure>
+      </div>
+      <p class="ac-note ac-avis-note" th:text="#{home.reviews.note}">Avis laissés par des médecins utilisateurs de MedSol depuis leur compte, publiés avec leur accord.</p>
     </div>
   </section>
 

@@ -42,7 +42,12 @@ public class PlateformeController {
         }
     }
 
+    /** Avis d'un médecin, à valider avant sa publication sur la page d'accueil. */
+    public record AvisLigne(UUID id, String cabinet, boolean interne, int note, String commentaire, String nom, String ville,
+                            boolean accord, String statut, java.time.LocalDateTime modifieLe) {}
+
     private static final Set<String> PERIODES = Set.of("MENSUEL", "ANNUEL");
+    private static final Set<String> STATUTS_AVIS = Set.of("PUBLIE", "REFUSE", "EN_ATTENTE");
 
     private final JdbcTemplate plateforme;
     private final AbonnementService abonnements;
@@ -115,7 +120,29 @@ public class PlateformeController {
         model.addAttribute("editeur", editeur.tous());
         model.addAttribute("tarifs", plateforme.query("SELECT formule_code, devise, mensuel, annuel FROM formule_prix ORDER BY formule_code, devise",
                 (rs, i) -> new PrixLigne(rs.getString(1), rs.getString(2), rs.getBigDecimal(3), rs.getBigDecimal(4))));
+        model.addAttribute("avis", plateforme.query("""
+                SELECT a.id, c.nom, c.interne, a.note, a.commentaire, a.nom_affiche, a.ville, a.accord_publication, a.statut, a.modifie_le
+                FROM avis a JOIN cabinet c ON c.id = a.cabinet_id
+                ORDER BY a.statut = 'EN_ATTENTE' DESC, a.modifie_le DESC LIMIT 200""",
+                (rs, i) -> new AvisLigne(rs.getObject(1, UUID.class), rs.getString(2), rs.getBoolean(3), rs.getInt(4), rs.getString(5),
+                        rs.getString(6), rs.getString(7), rs.getBoolean(8), rs.getString(9),
+                        rs.getTimestamp(10).toInstant().atZone(java.time.ZoneId.of("Africa/Casablanca")).toLocalDateTime())));
         return "plateforme/page";
+    }
+
+    /**
+     * Validation d'un avis de médecin : publié (page d'accueil), refusé, ou remis en attente. Publication impossible
+     * sans l'accord du médecin ; le texte n'est jamais modifié ici (droits du rôle medsol_plateforme, V26).
+     */
+    @PostMapping("/avis/{id}")
+    public String avis(@PathVariable UUID id, @RequestParam String statut, @AuthenticationPrincipal MedsolUser user, RedirectAttributes ra) {
+        int n = STATUTS_AVIS.contains(statut) ? plateforme.update("""
+                UPDATE avis SET statut = ?, modere_le = now(), modere_par = ?
+                WHERE id = ? AND (? <> 'PUBLIE' OR accord_publication)""", statut, user.email(), id, statut) : 0;
+        ra.addFlashAttribute(n == 1 ? "succes" : "erreur", n == 1
+                ? ("PUBLIE".equals(statut) ? "Avis publié sur la page d'accueil." : "REFUSE".equals(statut) ? "Avis refusé." : "Avis remis en attente.")
+                : "Avis introuvable, ou publication refusée : le médecin n'a pas donné son accord.");
+        return "redirect:/plateforme#avis";
     }
 
     /** Paiement reçu hors ligne (virement, mobile money, espèces) : l'abonnement est prolongé. */

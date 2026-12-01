@@ -27,6 +27,15 @@ public class HomeController {
 
     public record RendezVous(UUID patientId, String nomComplet, Instant debut, String motif, String statut) {}
 
+    /** Avis publié d'un médecin client (page d'accueil). */
+    public record AvisPublie(int note, String commentaire, String nom, String specialite, String ville) {}
+
+    /** Note moyenne et nombre d'avis publiés ; {@code dernier} : les plus récents affichés. */
+    public record Avis(double moyenne, long nombre, List<AvisPublie> derniers) {}
+
+    /** La section des avis n'apparaît qu'à partir de ce nombre d'avis publiés. */
+    static final int AVIS_MINIMUM = 3;
+
     private final JdbcTemplate jdbc;
     private final CabinetService cabinets;
     private final QueueRepository queue;
@@ -61,7 +70,27 @@ public class HomeController {
         model.addAttribute("prix", plateforme.query(
                 "SELECT mensuel, annuel FROM formule_prix WHERE formule_code = 'CABINET' AND devise = 'MAD'",
                 (rs, i) -> java.util.Map.of("mensuel", rs.getBigDecimal(1), "annuel", rs.getBigDecimal(2))).stream().findFirst().orElse(null));
+        model.addAttribute("avis", avisPublies());
         return "accueil";
+    }
+
+    /**
+     * Avis des médecins clients : validés par la plateforme et publication acceptée par le médecin ; jamais ceux des
+     * comptes internes (administration, démonstration). Rien sous {@link #AVIS_MINIMUM} avis.
+     */
+    private Avis avisPublies() {
+        String publies = """
+                FROM avis a JOIN cabinet c ON c.id = a.cabinet_id JOIN specialite s ON s.code = c.specialite
+                WHERE a.statut = 'PUBLIE' AND a.accord_publication AND NOT c.interne""";
+        Avis a = plateforme.queryForObject("SELECT coalesce(avg(a.note), 0), count(*) " + publies,
+                (rs, i) -> new Avis(rs.getDouble(1), rs.getLong(2), List.of()));
+        if (a == null || a.nombre() < AVIS_MINIMUM) return null;
+        List<AvisPublie> derniers = plateforme.query(
+                "SELECT a.note, a.commentaire, a.nom_affiche, coalesce(s.libelle->>?, s.libelle->>'fr'), a.ville " + publies
+                + " ORDER BY a.modere_le DESC NULLS LAST LIMIT 6",
+                (rs, i) -> new AvisPublie(rs.getInt(1), rs.getString(2), rs.getString(3), rs.getString(4), rs.getString(5)),
+                LocaleContextHolder.getLocale().getLanguage());
+        return new Avis(a.moyenne(), a.nombre(), derniers);
     }
 
     @GetMapping("/")

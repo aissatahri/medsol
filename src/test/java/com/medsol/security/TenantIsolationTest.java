@@ -271,6 +271,8 @@ class TenantIsolationTest extends WebTestSupport {
         }
         assertThatThrownBy(() -> plateforme.update("DELETE FROM patient")).isInstanceOf(DataAccessException.class);
         assertThatThrownBy(() -> plateforme.update("UPDATE cabinet SET nom = 'x'")).isInstanceOf(DataAccessException.class);
+        // avis des médecins : la plateforme valide, mais ne réécrit jamais le texte
+        assertThatThrownBy(() -> plateforme.update("UPDATE avis SET commentaire = 'x'")).isInstanceOf(DataAccessException.class);
         assertThat(plateforme.queryForObject("SELECT count(*) FROM patient", Long.class)).isNotNull();
     }
 

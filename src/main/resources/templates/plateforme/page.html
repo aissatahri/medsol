@@ -75,6 +75,39 @@
     <a class="bouton principal" th:href="@{/plateforme/fiche-presentation}" target="_blank">Ouvrir la fiche (PDF)</a>
   </div>
 
+  <div class="carte" id="avis">
+    <h2>Avis des médecins</h2>
+    <p class="sous-titre">Laissés par les médecins depuis Paramètres › Votre avis. Un avis publié apparaît sur la page d'accueil
+      (section visible à partir de 3 avis publiés), seulement si le médecin a accepté sa publication. Une modification par le
+      médecin le remet en attente. Les avis des comptes internes ne sont jamais affichés.</p>
+    <p class="vide" th:if="${#lists.isEmpty(avis)}">Aucun avis pour le moment.</p>
+    <details th:each="a : ${avis}" class="rdv" th:open="${a.statut == 'EN_ATTENTE'}">
+      <summary>
+        <span class="etoiles" role="img" th:attr="aria-label=${a.note} + ' sur 5'">
+          <span th:each="n : ${ {1, 2, 3, 4, 5} }" class="etoile" th:classappend="${n <= a.note} ? 'pleine'" aria-hidden="true">★</span></span>
+        <span class="ligne-texte"><strong th:text="${a.nom} + (${a.ville != null} ? ' · ' + ${a.ville} : '')">Dr X.</strong>
+          <small th:text="${a.cabinet} + ' · ' + ${#temporals.format(a.modifieLe, 'dd/MM/yyyy HH:mm')}">Cabinet</small></span>
+        <span class="pastille" th:if="${a.interne}">Compte interne</span>
+        <span class="pastille urgent" th:if="${!a.accord}">Publication non acceptée</span>
+        <span class="pastille" th:classappend="${a.statut == 'PUBLIE'} ? 'vert' : (${a.statut == 'REFUSE'} ? 'urgent' : 'ambre')"
+              th:text="${a.statut == 'PUBLIE'} ? 'Publié' : (${a.statut == 'REFUSE'} ? 'Refusé' : 'En attente')">En attente</span>
+      </summary>
+      <p class="texte-avis" th:text="${a.commentaire}">Commentaire</p>
+      <div class="rdv-actions boutons-entete">
+        <form th:if="${a.statut != 'PUBLIE' and a.accord}" th:action="@{/plateforme/avis/{id}(id=${a.id})}" method="post">
+          <input type="hidden" name="statut" value="PUBLIE"><button type="submit" class="bouton principal petit">Publier</button>
+        </form>
+        <form th:if="${a.statut != 'REFUSE'}" th:action="@{/plateforme/avis/{id}(id=${a.id})}" method="post">
+          <input type="hidden" name="statut" value="REFUSE">
+          <button type="submit" class="bouton petit danger" th:text="${a.statut == 'PUBLIE'} ? 'Retirer de la page' : 'Refuser'">Refuser</button>
+        </form>
+        <form th:if="${a.statut != 'EN_ATTENTE'}" th:action="@{/plateforme/avis/{id}(id=${a.id})}" method="post">
+          <input type="hidden" name="statut" value="EN_ATTENTE"><button type="submit" class="bouton petit">Remettre en attente</button>
+        </form>
+      </div>
+    </details>
+  </div>
+
   <div class="carte">
     <h2>Offre fondateur</h2>
     <p class="sous-titre">Un prix en MAD garanti à vie pour les premiers cabinets inscrits pendant l'offre. Elle s'affiche sur la
